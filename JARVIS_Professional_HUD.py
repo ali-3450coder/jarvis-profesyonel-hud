@@ -7,17 +7,20 @@ import tkinter as tk
 import time
 import math
 import random
-import threading
-import winsound
-import os
-try:
-    from PIL import Image, ImageTk
-    PIL_AVAILABLE = True
-except ImportError:
-    PIL_AVAILABLE = False
+import sys
+import argparse
+from pathlib import Path
+
+if sys.platform == "win32":
+    try:
+        import winsound
+    except ImportError:
+        winsound = None
+else:
+    winsound = None
 
 class ProfessionalHelmetHUD:
-    def __init__(self):
+    def __init__(self, duration=30.0, enable_audio=True):
         # Ana pencere - tam ekran şeffaf overlay
         self.root = tk.Tk()
         self.root.title("Military HUD")
@@ -47,10 +50,11 @@ class ProfessionalHelmetHUD:
         
         # Timing - 30 saniye ses senkronlu
         self.start_time = time.time()
-        self.boot_time = 6.0      # 6 saniye hızlı boot
-        self.operational_time = 19.0  # 19 saniye operasyonel
-        self.farewell_time = 5.0  # 5 saniye veda
-        self.total_runtime = 30.0
+        self.total_runtime = max(10.0, float(duration))
+        self.boot_time = self.total_runtime * 0.20
+        self.operational_time = self.total_runtime * 0.633333
+        self.farewell_time = self.total_runtime - self.boot_time - self.operational_time
+        self.enable_audio = enable_audio
         
         # Profesyonel askeri renk paleti
         self.colors = {
@@ -2162,29 +2166,70 @@ class ProfessionalHelmetHUD:
             except:
                 pass
 
+def play_audio(audio_path):
+    """Play the optional WAV asset on Windows or through pygame."""
+    if not audio_path.exists():
+        print(f"Ses dosyası bulunamadı: {audio_path}")
+        return
+
+    if winsound is not None:
+        try:
+            winsound.PlaySound(
+                str(audio_path),
+                winsound.SND_FILENAME | winsound.SND_ASYNC,
+            )
+            return
+        except Exception as exc:
+            print(f"Windows ses hatası: {exc}")
+
+    try:
+        import pygame
+
+        pygame.mixer.init()
+        pygame.mixer.music.load(str(audio_path))
+        pygame.mixer.music.play()
+    except ImportError:
+        print("Ses için pygame kurulu değil; sessiz devam ediliyor.")
+    except Exception as exc:
+        print(f"Ses hatası: {exc}")
+
+
+def parse_args():
+    parser = argparse.ArgumentParser(description="JARVIS profesyonel HUD")
+    parser.add_argument(
+        "--duration",
+        type=float,
+        default=30.0,
+        help="HUD çalışma süresi (saniye, en az 10)",
+    )
+    parser.add_argument(
+        "--no-audio",
+        action="store_true",
+        help="Başlangıç sesini çalma",
+    )
+    return parser.parse_args()
+
+
 if __name__ == "__main__":
+    args = parse_args()
+    project_dir = Path(__file__).resolve().parent
+
     try:
         print("JARVIS HUD başlatılıyor...")
-        
-        # Ses çal
-        audio_path = "assets/jarvis.wav"
-        if os.path.exists(audio_path):
-            try:
-                print("Ses dosyası çalınıyor...")
-                winsound.PlaySound(audio_path, winsound.SND_FILENAME | winsound.SND_ASYNC)
-            except Exception as e:
-                print(f"Ses hatası: {e}")
-        else:
-            print("Ses dosyası bulunamadı!")
-        
-        # HUD başlat
-        print("HUD penceresi açılıyor...")
-        hud = ProfessionalHelmetHUD()
-        print("HUD çalıştırılıyor...")
+        if not args.no_audio:
+            play_audio(project_dir / "assets" / "jarvis.wav")
+
+        hud = ProfessionalHelmetHUD(
+            duration=args.duration,
+            enable_audio=not args.no_audio,
+        )
         hud.run()
-        
-    except Exception as e:
-        print(f"HATA: {e}")
-        import traceback
-        traceback.print_exc()
-        input("Hataları görmek için ENTER'a basın...")
+    except tk.TclError as exc:
+        print(f"GUI başlatılamadı: {exc}")
+        print("Bu uygulama bir masaüstü oturumu gerektirir.")
+        raise SystemExit(1)
+    except KeyboardInterrupt:
+        pass
+    except Exception as exc:
+        print(f"HATA: {exc}")
+        raise

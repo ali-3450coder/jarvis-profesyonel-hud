@@ -49,20 +49,19 @@ Bu proje, bilgisayarınızı açtığınızda sizi Iron Man filmlerindeki JARVIS
 ### 📥 Kurulum ve Çalıştırma
 
 **Yöntem 1: Basit Kullanım**
-```cmd
-# Dosyaları bilgisayarınıza indirin
-# Klasöre gidin ve çalıştırın:
+```bash
+python -m pip install -r requirements.txt
 python JARVIS_Professional_HUD.py
 ```
 
 **Yöntem 2: GitHub'dan İndirme**
 ```cmd
 # GitHub'dan projeyi klonlayın
-git clone https://github.com/ali-3450coder/jarvis-professional-hud.git
-cd jarvis-professional-hud
+git clone https://github.com/ali-3450coder/jarvis-profesyonel-hud.git
+cd jarvis-profesyonel-hud
 
 # Gerekli kütüphaneleri yükleyin (gerekirse)
-pip install pygame
+python -m pip install -r requirements.txt
 
 # Sistemi çalıştırın
 python JARVIS_Professional_HUD.py
@@ -122,17 +121,19 @@ uninstall_startup.bat
 ## 📁 Proje Yapısı
 
 ```
-JARVIS-Professional-HUD/
-├── 📁 assets/                    # Medya dosyaları
-│   └── 🎵 jarvis.wav            # JARVIS ses dosyası (30 saniye)
-├── 🚀 JARVIS_Professional_HUD.py # Ana uygulama
-├── 📖 README.md                  # Proje dokümantasyonu
-├── 📝 CHANGELOG.md               # Versiyon geçmişi
-├── 📋 requirements.txt           # Python bağımlılıkları
-├── 💾 install_startup.bat        # PC başlangıç kurulumu
-├── 🗑️ uninstall_startup.bat     # PC başlangıç kaldırma
-├── ⚙️ startup_jarvis.bat        # Sistem başlatıcısı
-└── 🚫 .gitignore                # Git yapılandırması
+jarvis-profesyonel-hud/
+├── assets/
+│   └── jarvis.wav
+├── JARVIS_Professional_HUD.py
+├── README.md
+├── INSTALLATION.md
+├── CHANGELOG.md
+├── CONTRIBUTING.md
+├── requirements.txt
+├── install_startup.bat
+├── uninstall_startup.bat
+├── startup_jarvis.bat
+└── .gitignore
 ```
 
 ## 🔧 Özelleştirme

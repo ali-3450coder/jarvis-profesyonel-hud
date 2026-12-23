@@ -5,8 +5,8 @@
 ### 1️⃣ Projeyi İndirin
 ```bash
 # GitHub'dan klonlayın
-git clone https://github.com/kullaniciadi/jarvis-professional-hud.git
-cd jarvis-professional-hud
+git clone https://github.com/ali-3450coder/jarvis-profesyonel-hud.git
+cd jarvis-profesyonel-hud
 
 # Veya ZIP olarak indirip açın
 ```
@@ -23,7 +23,7 @@ python -c "import tkinter; print('tkinter çalışıyor ✅')"
 ### 3️⃣ Bağımlılıkları Yükleyin
 ```bash
 # pygame'i yükleyin (ses için gerekli)
-pip install pygame
+python -m pip install -r requirements.txt
 
 # Veya requirements.txt'den yükleyin
 pip install -r requirements.txt
